@@ -1,0 +1,16 @@
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\bin\Release\net6.0-windows\Assets\terrain.png
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\bin\Release\net6.0-windows\MapArtwork.exe
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\bin\Release\net6.0-windows\MapArtwork.deps.json
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\bin\Release\net6.0-windows\MapArtwork.runtimeconfig.json
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\bin\Release\net6.0-windows\MapArtwork.dll
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\bin\Release\net6.0-windows\MapArtwork.pdb
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\obj\Release\net6.0-windows\MapArtwork.csproj.AssemblyReference.cache
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\obj\Release\net6.0-windows\MapArtwork.GeneratedMSBuildEditorConfig.editorconfig
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\obj\Release\net6.0-windows\MapArtwork.AssemblyInfoInputs.cache
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\obj\Release\net6.0-windows\MapArtwork.AssemblyInfo.cs
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\obj\Release\net6.0-windows\MapArtwork.csproj.CoreCompileInputs.cache
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\obj\Release\net6.0-windows\MapArtwork.dll
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\obj\Release\net6.0-windows\refint\MapArtwork.dll
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\obj\Release\net6.0-windows\MapArtwork.pdb
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\obj\Release\net6.0-windows\MapArtwork.genruntimeconfig.cache
+D:\vs\univers\c\РедакторКарт\obj\MapArtwork\obj\Release\net6.0-windows\ref\MapArtwork.dll
