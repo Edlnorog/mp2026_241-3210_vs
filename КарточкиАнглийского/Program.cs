@@ -19,81 +19,8 @@ class WordCard
 
 class FlashcardWindow : Form
 {
-    readonly List<WordCard> cards = new()
-    {
-        new("яблоко", "apple"), new("дом", "house"), new("вода", "water"),
-        new("книга", "book"), new("солнце", "sun"), new("кошка", "cat"),
-        new("собака", "dog"), new("друг", "friend"), new("школа", "school"),
-        new("дерево", "tree"), new("еда", "food"), new("время", "time"),
-        new("город", "city"), new("работа", "work"), new("семья", "family"),
-        new("воздух", "air"), new("молоко", "milk"), new("хлеб", "bread"),
-        new("кофе", "coffee"), new("чай", "tea"), new("день", "day"),
-        new("ночь", "night"), new("утро", "morning"), new("вечер", "evening"),
-        new("человек", "person"), new("ребёнок", "child"), new("мать", "mother"),
-        new("отец", "father"), new("комната", "room"), new("машина", "car"),
-        new("улица", "street"), new("магазин", "shop"), new("деньги", "money"),
-        new("музыка", "music"), new("игра", "game"), new("вопрос", "question"),
-        new("ответ", "answer"), new("большой", "big"), new("маленький", "small"),
-        new("хороший", "good"), new("плохой", "bad"), new("новый", "new"),
-        new("старый", "old"), new("быстрый", "fast"), new("медленный", "slow"),
-        new("говорить", "speak"), new("читать", "read"), new("писать", "write"),
-        new("смотреть", "look"), new("понимать", "understand")        ,new("дверь", "door"), new("окно", "window"), new("стол", "table"),
-        new("стул", "chair"), new("кровать", "bed"), new("кухня", "kitchen"),
-        new("ванная", "bathroom"), new("сад", "garden"), new("пол", "floor"),
-        new("стена", "wall"), new("голова", "head"), new("рука", "hand"),
-        new("нога", "leg"), new("глаз", "eye"), new("ухо", "ear"),
-        new("рот", "mouth"), new("лицо", "face"), new("сердце", "heart"),
-        new("волосы", "hair"), new("тело", "body"), new("мясо", "meat"),
-        new("рыба", "fish"), new("рис", "rice"), new("яйцо", "egg"),
-        new("сыр", "cheese"), new("фрукт", "fruit"), new("овощ", "vegetable"),
-        new("банан", "banana"), new("апельсин", "orange"), new("сахар", "sugar"),
-        new("река", "river"), new("море", "sea"), new("гора", "mountain"),
-        new("лес", "forest"), new("цветок", "flower"), new("небо", "sky"),
-        new("облако", "cloud"), new("дождь", "rain"), new("снег", "snow"),
-        new("ветер", "wind"), new("неделя", "week"), new("месяц", "month"),
-        new("год", "year"), new("час", "hour"), new("минута", "minute"),
-        new("сегодня", "today"), new("завтра", "tomorrow"), new("вчера", "yesterday"),
-        new("рано", "early"), new("поздно", "late"), new("мужчина", "man"),
-        new("женщина", "woman"), new("мальчик", "boy"), new("девочка", "girl"),
-        new("имя", "name"), new("учитель", "teacher"), new("ученик", "student"),
-        new("врач", "doctor"), new("медсестра", "nurse"), new("водитель", "driver"),
-        new("идти", "go"), new("приходить", "come"), new("делать", "do"),
-        new("создавать", "make"), new("видеть", "see"), new("знать", "know"),
-        new("хотеть", "want"), new("нуждаться", "need"), new("любить", "like"),
-        new("обожать", "love"), new("есть", "eat"), new("пить", "drink"),
-        new("спать", "sleep"), new("открывать", "open"), new("закрывать", "close"),
-        new("помогать", "help"), new("учиться", "learn"), new("обучать", "teach"),
-        new("играть", "play"), new("покупать", "buy"), new("жить", "live"),
-        new("думать", "think"), new("находить", "find"), new("давать", "give"),
-        new("брать", "take"), new("звонить", "call"), new("спрашивать", "ask"),
-        new("слушать", "listen"), new("слышать", "hear"), new("бегать", "run"),
-        new("горячий", "hot"), new("холодный", "cold"), new("тёплый", "warm"),
-        new("прохладный", "cool"), new("длинный", "long"), new("короткий", "short"),
-        new("красивый", "beautiful"), new("счастливый", "happy"), new("грустный", "sad"),
-        new("лёгкий", "easy"), new("трудный", "difficult"), new("чистый", "clean"),
-        new("грязный", "dirty"), new("молодой", "young"), new("добрый", "kind"),
-        new("важный", "important"), new("безопасный", "safe"), new("сильный", "strong"),
-        new("птица", "bird"), new("лошадь", "horse"), new("корова", "cow"),
-        new("свинья", "pig"), new("овца", "sheep"), new("мышь", "mouse"),
-        new("заяц", "rabbit"), new("утка", "duck"), new("лев", "lion"),
-        new("медведь", "bear"), new("рубашка", "shirt"), new("брюки", "trousers"),
-        new("платье", "dress"), new("обувь", "shoes"), new("пальто", "coat"),
-        new("шапка", "hat"), new("носок", "sock"), new("юбка", "skirt"),
-        new("куртка", "jacket"), new("карман", "pocket"), new("ручка", "pen"),
-        new("карандаш", "pencil"), new("бумага", "paper"), new("телефон", "phone"),
-        new("компьютер", "computer"), new("ключ", "key"), new("сумка", "bag"),
-        new("коробка", "box"), new("часы", "clock"), new("картина", "picture"),
-        new("слева", "left"), new("справа", "right"), new("вверх", "up"),
-        new("вниз", "down"), new("рядом", "near"), new("далеко", "far"),
-        new("внутри", "inside"), new("снаружи", "outside"), new("здесь", "here"),
-        new("там", "there"), new("красный", "red"), new("синий", "blue"),
-        new("зелёный", "green"), new("жёлтый", "yellow"), new("чёрный", "black"),
-        new("белый", "white"), new("серый", "grey"), new("розовый", "pink"),
-        new("фиолетовый", "purple"), new("один", "one"), new("два", "two"),
-        new("три", "three"), new("четыре", "four"), new("пять", "five"),
-        new("шесть", "six"), new("семь", "seven"), new("восемь", "eight"),
-        new("девять", "nine"), new("десять", "ten")
-    };
+    readonly List<WordCard> cards = new();
+    readonly string wordsFile;
 
     readonly Random random = new();
     readonly Label cardLabel = new();
@@ -116,6 +43,13 @@ class FlashcardWindow : Form
 
     public FlashcardWindow()
     {
+        // При запуске из проекта читаем исходный словарь. У отдельной сборки он рядом с exe.
+        string folder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
+        if (!File.Exists(Path.Combine(folder, "КарточкиАнглийского.csproj")))
+            folder = AppContext.BaseDirectory;
+        wordsFile = Path.Combine(folder, "words.txt");
+        LoadCards();
+
         Text = "Карточки для изучения английского";
         ClientSize = new Size(800, 590);
         MinimumSize = new Size(700, 540);
@@ -204,6 +138,25 @@ class FlashcardWindow : Form
 
         CenterCard();
         ShowCard();
+    }
+
+    void LoadCards()
+    {
+        try
+        {
+            if (!File.Exists(wordsFile)) return;
+            foreach (string line in File.ReadLines(wordsFile))
+            {
+                // Каждая строка — одна пара, например «яблоко = apple».
+                string[] words = line.Split('=', 2, StringSplitOptions.TrimEntries);
+                if (words.Length == 2 && words[0] != "" && words[1] != "")
+                    cards.Add(new WordCard(words[0], words[1]));
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show($"Не удалось прочитать словарь.\n{ex.Message}");
+        }
     }
 
     Button MakeButton(string text)
@@ -338,6 +291,25 @@ class FlashcardWindow : Form
         if (russian == "" || english == "")
         {
             MessageBox.Show("Введи оба слова.");
+            return;
+        }
+
+        if (russian.Contains('='))
+        {
+            MessageBox.Show("Убери знак = из русского слова. Он разделяет слово и перевод.");
+            return;
+        }
+
+        try
+        {
+            // Если последняя строка была дописана вручную, у неё может не быть переноса.
+            string text = File.Exists(wordsFile) ? File.ReadAllText(wordsFile) : "";
+            string separator = text.Length > 0 && !text.EndsWith('\n') ? Environment.NewLine : "";
+            File.AppendAllText(wordsFile, $"{separator}{russian} = {english}{Environment.NewLine}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show($"Не удалось сохранить карточку.\n{ex.Message}");
             return;
         }
 

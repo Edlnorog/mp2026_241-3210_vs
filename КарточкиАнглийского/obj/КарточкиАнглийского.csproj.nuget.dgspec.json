@@ -1,21 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "D:\\vs\\univers\\c\\КарточкиАнглийского\\КарточкиАнглийского.csproj": {}
+    "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\КарточкиАнглийского\\КарточкиАнглийского.csproj": {}
   },
   "projects": {
-    "D:\\vs\\univers\\c\\КарточкиАнглийского\\КарточкиАнглийского.csproj": {
+    "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\КарточкиАнглийского\\КарточкиАнглийского.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\vs\\univers\\c\\КарточкиАнглийского\\КарточкиАнглийского.csproj",
+        "projectUniqueName": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\КарточкиАнглийского\\КарточкиАнглийского.csproj",
         "projectName": "КарточкиАнглийского",
-        "projectPath": "D:\\vs\\univers\\c\\КарточкиАнглийского\\КарточкиАнглийского.csproj",
-        "packagesPath": "C:\\Users\\aldui\\.nuget\\packages\\",
-        "outputPath": "D:\\vs\\univers\\c\\КарточкиАнглийского\\obj\\",
+        "projectPath": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\КарточкиАнглийского\\КарточкиАнглийского.csproj",
+        "packagesPath": "D:\\vs\\univers\\c\\.nuget\\packages",
+        "outputPath": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\КарточкиАнглийского\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "D:\\vs\\univers\\c\\КарточкиАнглийского\\NuGet.Config",
-          "C:\\Users\\aldui\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\КарточкиАнглийского\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net6.0-windows"
