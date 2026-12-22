@@ -1,21 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "D:\\vs\\univers\\c\\РедакторКарт\\РедакторКарт.csproj": {}
+    "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\РедакторКарт\\РедакторКарт.csproj": {}
   },
   "projects": {
-    "D:\\vs\\univers\\c\\РедакторКарт\\РедакторКарт.csproj": {
+    "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\РедакторКарт\\РедакторКарт.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\vs\\univers\\c\\РедакторКарт\\РедакторКарт.csproj",
+        "projectUniqueName": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\РедакторКарт\\РедакторКарт.csproj",
         "projectName": "РедакторКарт",
-        "projectPath": "D:\\vs\\univers\\c\\РедакторКарт\\РедакторКарт.csproj",
-        "packagesPath": "C:\\Users\\aldui\\.nuget\\packages\\",
-        "outputPath": "D:\\vs\\univers\\c\\РедакторКарт\\obj\\",
+        "projectPath": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\РедакторКарт\\РедакторКарт.csproj",
+        "packagesPath": "D:\\vs\\univers\\c\\.nuget\\packages",
+        "outputPath": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\РедакторКарт\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "D:\\vs\\univers\\c\\РедакторКарт\\NuGet.Config",
-          "C:\\Users\\aldui\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\РедакторКарт\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net6.0-windows"

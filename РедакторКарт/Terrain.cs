@@ -12,6 +12,7 @@ partial class MapEditor
     readonly int[] bendX = new int[H], bendY = new int[W];
     readonly int[][] patterns = new int[10][];
 
+    // Готовим изгибы границ и читаем десять узоров из общего изображения.
     void LoadPatterns()
     {
         for (int y = 0; y < H; y++)
@@ -28,10 +29,13 @@ partial class MapEditor
         }
     }
 
+    // Если координаты выходят за карту, берём ближайшую клетку на краю.
     int Tile(int x, int y) => map[Math.Clamp(x, 0, MapWidth - 1), Math.Clamp(y, 0, MapHeight - 1)];
 
+    // Чем больше вес покрытия, тем дальше оно заходит на соседнее.
     static readonly int[] weight = { 12, 17, 10, 14, 13, 16, 15, 19, 13, 14 };
 
+    // Выбираем покрытие пикселя по четырём ближайшим клеткам.
     int TerrainAt(int px, int py)
     {
         int noise = (px * 113 + py * 71 + px * py * 31) ^ (px * 17 + py * 53);
@@ -43,6 +47,7 @@ partial class MapEditor
         if (a == b && a == c && a == d) return a;
 
         int dx = u % 32, dy = v % 32;
+        // Складываем вклад клеток одного типа, чтобы между ними не было шва.
         int Score(int t)
         {
             int top = (a == t ? 32 - dx : 0) + (b == t ? dx : 0);
@@ -57,6 +62,7 @@ partial class MapEditor
         return best;
     }
 
+    // Ищем ближайшее другое покрытие и подбираем цвет границы.
     int EdgeColor(int x, int y, int i)
     {
         int t = surface[i];
@@ -72,6 +78,7 @@ partial class MapEditor
             else if (x + d < W && surface[i + d] != t) other = surface[i + d];
             else continue;
 
+            // На стыке воды и лавы рисуем каменную кромку.
             if ((t == Sea && other == Lava) || (t == Lava && other == Sea))
                 return d < 2 ? 0x292639 : d < 5 ? patterns[Stone][pattern] : 0x463744;
             if (t == Lava || other == Lava)
@@ -113,6 +120,7 @@ partial class MapEditor
         return color;
     }
 
+    // Накладываем деревья, валуны или камыши поверх основного узора.
     void Decorate(Graphics g, int t, int x, int y, int variant)
     {
         if (t != Forest && t != DenseForest && t != Stone && t != Swamp) return;
@@ -120,6 +128,7 @@ partial class MapEditor
         g.DrawImage(atlas, new Rectangle(x, y, 32, 32), source, GraphicsUnit.Pixel);
     }
 
+    // Создаём миниатюру тайла для кнопки палитры.
     Bitmap IconFor(int t)
     {
         var icon = atlas.Clone(new Rectangle(t % 5 * 128, t / 5 * 128, 32, 32), PixelFormat.Format32bppArgb);
@@ -128,6 +137,7 @@ partial class MapEditor
         return icon;
     }
 
+    // Перерисовываем участок с запасом для границ и выступающих крон.
     void Render(Rectangle area)
     {
         area.Inflate(6, 6);
@@ -142,6 +152,7 @@ partial class MapEditor
             for (int x = area.Left; x < area.Right; x++)
                 pixels[y * W + x] = EdgeColor(x, y, y * W + x) | unchecked((int)0xff000000);
 
+        // Копируем готовые цвета в изображение построчно.
         var data = picture.LockBits(area, ImageLockMode.WriteOnly, picture.PixelFormat);
         for (int y = 0; y < area.Height; y++)
             Marshal.Copy(pixels, (area.Top + y) * W + area.Left, data.Scan0 + y * data.Stride, area.Width);
@@ -154,6 +165,7 @@ partial class MapEditor
             {
                 int t = map[x, y];
                 if (t != Forest && t != DenseForest && t != Stone && t != Swamp) continue;
+                // Привязываем декорации к координатам, чтобы они не сдвигались при перерисовке.
                 int seed = (x + y * MapWidth) * 7919;
                 var detail = new Random(seed);
                 int variant = detail.Next(4);
