@@ -1,3 +1,5 @@
+// Эта часть класса MapEditor отвечает за файлы .map и предупреждение о несохранённых правках.
+// В файл записываем номера тайлов. При открытии редактор заново рисует текстуры и декорации.
 partial class MapEditor
 {
     const string MapFilter = "Карты игрового мира (*.map)|*.map";
@@ -19,6 +21,7 @@ partial class MapEditor
         if (!edited) return true;
         var choice = MessageBox.Show(this, "Сохранить изменения карты?", "Редактор карт",
             MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+        // Если пользователь отменил сохранение или запись не удалась, оставляем текущую карту открытой.
         return choice == DialogResult.No || (choice == DialogResult.Yes && SaveMap());
     }
 
@@ -37,6 +40,7 @@ partial class MapEditor
         for (int y = 0; y < MapHeight; y++)
         {
             var row = new char[MapWidth];
+            // Прибавляем номер тайла к коду символа «0». Например, песок с номером 1 запишется как «1».
             for (int x = 0; x < MapWidth; x++)
                 row[x] = (char)('0' + map[x, y]);
             rows[y] = new string(row);
@@ -72,6 +76,7 @@ partial class MapEditor
             if (rows.Any(row => row.Any(c => c < '0' || c - '0' >= names.Length)))
                 throw new InvalidDataException("В файле есть неизвестные типы тайлов.");
 
+            // Вычитаем код символа «0», чтобы снова получить число. В файле сначала выбираем строку y, затем столбец x.
             for (int y = 0; y < MapHeight; y++)
                 for (int x = 0; x < MapWidth; x++)
                     map[x, y] = rows[y][x] - '0';

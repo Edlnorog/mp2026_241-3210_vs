@@ -1,12 +1,15 @@
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
+// Эта часть класса MapEditor превращает таблицу клеток в изображение карты.
+// Метод Render используется и при создании мира, и после каждого мазка кисти.
 // Это продолжение класса MapEditor из Program.cs.
 partial class MapEditor
 {
     const int W = MapWidth * TileSize, H = MapHeight * TileSize;
     readonly Bitmap atlas = new(Path.Combine(AppContext.BaseDirectory, "Assets", "terrain.png"));
     readonly Bitmap picture = new(W, H, PixelFormat.Format32bppArgb);
+    // Для каждого пикселя в surface хранится тип покрытия, а в pixels — его итоговый цвет.
     readonly int[] pixels = new int[W * H];
     readonly byte[] surface = new byte[W * H];
     readonly int[] bendX = new int[H], bendY = new int[W];
@@ -20,6 +23,7 @@ partial class MapEditor
         for (int x = 0; x < W; x++)
             bendY[x] = (int)(1.7 * Math.Sin(x * .21) + 1.2 * Math.Sin(x * .55));
 
+        // В листе текстур пять столбцов. Остаток от деления на 5 даёт столбец, целая часть — строку.
         for (int t = 0; t < patterns.Length; t++)
         {
             patterns[t] = new int[128 * 128];
@@ -38,6 +42,7 @@ partial class MapEditor
     // Выбираем покрытие пикселя по четырём ближайшим клеткам.
     int TerrainAt(int px, int py)
     {
+        // Слегка смещаем точку по её координатам, чтобы границы были неровными и не менялись при перерисовке.
         int noise = (px * 113 + py * 71 + px * py * 31) ^ (px * 17 + py * 53);
         int u = px + 16 + bendX[py] + ((noise >> 4) & 1);
         int v = py + 16 + bendY[px] + ((noise >> 6) & 1);
@@ -68,6 +73,7 @@ partial class MapEditor
         int t = surface[i];
         int pattern = y % 128 * 128 + x % 128;
         int color = patterns[t][pattern];
+        // У воды ищем берег на расстоянии до восьми пикселей, у других покрытий — до пяти.
         int reach = t == Sea ? 8 : 5;
         for (int d = 1; d <= reach; d++)
         {
@@ -96,6 +102,7 @@ partial class MapEditor
                 if (t == Stone || t == Swamp) return d == 1 ? 0x263e48 : color;
                 return d == 1 ? 0xa8693d : patterns[Sand][pattern];
             }
+            // Добавляем отдельные песчинки по ту сторону границы, сохраняя тип соседней клетки.
             if (other == Sand && (t == Grass || t == Soil || t == Forest))
             {
                 int grain = (x * 53 ^ y * 137 ^ x * y * 11) & 63;
@@ -144,6 +151,7 @@ partial class MapEditor
         area.Intersect(new Rectangle(0, 0, W, H));
         var border = Rectangle.Inflate(area, 8, 8);
         border.Intersect(new Rectangle(0, 0, W, H));
+        // Сначала определяем покрытие с запасом по краям. Затем по соседним пикселям вычисляем цвет обводки.
         for (int y = border.Top; y < border.Bottom; y++)
             for (int x = border.Left; x < border.Right; x++)
                 surface[y * W + x] = (byte)TerrainAt(x, y);

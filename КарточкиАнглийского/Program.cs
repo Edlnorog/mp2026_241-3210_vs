@@ -1,9 +1,11 @@
 using System.Drawing;
 using System.Windows.Forms;
 
+// Точка входа. Настраиваем Windows Forms и открываем окно с карточками.
 ApplicationConfiguration.Initialize();
 Application.Run(new FlashcardWindow());
 
+// Класс WordCard описывает одну карточку. Для каждой строки словаря создаём отдельный объект.
 // У каждой пары слов есть тема и общая для обоих направлений отметка «Знаю».
 class WordCard
 {
@@ -12,6 +14,7 @@ class WordCard
     public string Category;
     public bool Learned;
 
+    // Конструктор получает оба слова и категорию. Новая карточка по умолчанию ещё не выучена.
     public WordCard(string russian, string english, string category)
     {
         Russian = russian;
@@ -20,6 +23,8 @@ class WordCard
     }
 }
 
+// FlashcardWindow — главное окно программы. От класса Form оно получает обычные возможности окна.
+// Здесь храним колоду, обрабатываем нажатия и показываем выбранную сторону карточки.
 class FlashcardWindow : Form
 {
     // Список карточек и путь к словарю на диске.
@@ -40,6 +45,7 @@ class FlashcardWindow : Form
     readonly TextBox russianInput = new();
     readonly TextBox englishInput = new();
     const string All = "Все категории", Unsorted = "Без категории";
+    // Первые два списка задают режим занятия, а третий — тему добавляемого слова.
     readonly ComboBox direction = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 205 };
     readonly ComboBox category = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 190 };
     readonly ComboBox newCategory = new() { Width = 170 };
@@ -51,6 +57,7 @@ class FlashcardWindow : Form
     bool targetEnglish;
     bool onlyNew;
 
+    // Конструктор окна загружает словарь, создаёт элементы управления и показывает первую карточку.
     public FlashcardWindow()
     {
         // При запуске из проекта читаем исходный словарь. У отдельной сборки он рядом с exe.
@@ -82,6 +89,7 @@ class FlashcardWindow : Form
         category.SelectedIndex = 0;
         newCategory.Items.Add(Unsorted);
         newCategory.Text = Unsorted;
+        // Из словаря берём названия тем, убираем повторы и сортируем по алфавиту.
         foreach (var topic in cards.Select(c => c.Category).Distinct().OrderBy(t => t))
             AddCategory(topic);
         settings.Controls.Add(new Label { Text = "Перевод", AutoSize = true, Padding = new Padding(0, 4, 0, 0) });
@@ -89,6 +97,7 @@ class FlashcardWindow : Form
         settings.Controls.Add(new Label { Text = "Категория", AutoSize = true, Padding = new Padding(16, 4, 0, 0) });
         settings.Controls.Add(category);
         layout.Controls.Add(settings, 0, 0);
+        // При смене языка остаёмся на том же слове, а новую тему начинаем с первой карточки.
         direction.SelectedIndexChanged += (_, _) => ShowFront();
         category.SelectedIndexChanged += (_, _) =>
         {
@@ -234,6 +243,7 @@ class FlashcardWindow : Form
     List<WordCard> GetVisibleCards(bool includeLearned = false)
     {
         string topic = category.Text;
+        // Обе проверки должны пройти одновременно. Сначала проверяем тему, затем отметку «Знаю».
         return cards.FindAll(card => (topic == All || card.Category == topic)
             && (includeLearned || !onlyNew || !card.Learned));
     }
@@ -264,6 +274,7 @@ class FlashcardWindow : Form
             return;
         }
 
+        // После фильтрации карточек может стать меньше. Ограничиваем индекс размером нового списка.
         currentIndex = Math.Clamp(currentIndex, 0, visibleCards.Count - 1);
         var card = visibleCards[currentIndex];
         cardLabel.Text = showingEnglish ? card.English : card.Russian;
@@ -309,6 +320,7 @@ class FlashcardWindow : Form
     {
         int count = GetVisibleCards().Count;
         if (count == 0) return;
+        // Остаток от деления (%) позволяет перейти с последней карточки на первую и обратно.
         currentIndex = (currentIndex + step + count) % count;
         ShowFront();
     }
@@ -389,6 +401,7 @@ class FlashcardWindow : Form
             return;
         }
 
+        // После успешной записи сразу показываем новое слово в подходящей категории.
         cards.Add(new WordCard(russian, english, topic));
         AddCategory(topic);
         if (category.SelectedIndex != 0) category.SelectedItem = topic;

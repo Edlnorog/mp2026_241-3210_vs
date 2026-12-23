@@ -1,15 +1,19 @@
 using System.Drawing;
 using System.Windows.Forms;
 
+// Точка входа. Настраиваем Windows Forms и открываем редактор.
 ApplicationConfiguration.Initialize();
 Application.Run(new MapEditor());
 
+// MapEditor — главное окно редактора. Слово partial позволяет разделить один класс между файлами.
+// Здесь находятся окно и генерация карты, в Terrain.cs — отрисовка, в MapFiles.cs — работа с файлами.
 partial class MapEditor : Form
 {
     // Размеры карты в клетках и размер одной клетки в пикселях.
     const int MapWidth = 64;
     const int MapHeight = 40;
     const int TileSize = 32;
+    // Эти же номера задают порядок кнопок в палитре и обозначают тайлы в файле карты.
     const int Sea = 0, Sand = 1, Grass = 2, Soil = 3, Forest = 4, Stone = 5, DenseForest = 6, Snow = 7, Swamp = 8, Lava = 9;
 
     // В каждой клетке храним номер покрытия из палитры.
@@ -37,6 +41,7 @@ partial class MapEditor : Form
         var generate = new Button { Text = "Сгенерировать карту", AutoSize = true };
         var save = new Button { Text = "Сохранить…", AutoSize = true };
         var open = new Button { Text = "Загрузить…", AutoSize = true };
+        // Обработчики связывают кнопки с методами, которые выполнятся при нажатии.
         generate.Click += (_, _) => { if (CanReplaceMap()) GenerateMap(); };
         save.Click += (_, _) => SaveMap();
         open.Click += (_, _) => LoadMap();
@@ -57,6 +62,7 @@ partial class MapEditor : Form
         // Каждая кнопка выбирает свой тип тайла для кисти.
         for (int i = 0; i < names.Length; i++)
         {
+            // Для каждой кнопки запоминаем свой номер, поскольку щелчок произойдёт уже после цикла.
             int tile = i;
             var button = new RadioButton
             {
@@ -99,6 +105,7 @@ partial class MapEditor : Form
     void PaintTile(int px, int py)
     {
         if (px < 0 || py < 0 || px >= W || py >= H) return;
+        // Например, при ширине тайла 32 пикселя точки от 32 до 63 попадают во второй столбец.
         int x = px / TileSize, y = py / TileSize;
         if (map[x, y] == selected) return;
         map[x, y] = selected;
@@ -118,6 +125,7 @@ partial class MapEditor : Form
         // Сглаживание случайного шума собирает клетки в большие участки суши.
         for (int pass = 0; pass < 9; pass++)
         {
+            // Пишем результат в отдельную таблицу, чтобы все клетки брали высоты из одного прохода.
             var smooth = new double[MapWidth, MapHeight];
             for (int y = 0; y < MapHeight; y++)
                 for (int x = 0; x < MapWidth; x++)
@@ -136,6 +144,7 @@ partial class MapEditor : Form
             height = smooth;
         }
 
+        // Чем выше порог 0.49, тем меньше клеток окажется на суше.
         for (int y = 0; y < MapHeight; y++)
             for (int x = 0; x < MapWidth; x++)
                 map[x, y] = height[x, y] > 0.49 ? Grass : Sea;
@@ -162,6 +171,7 @@ partial class MapEditor : Form
             for (int attempt = 0; attempt < 200; attempt++)
             {
                 int x = random.Next(MapWidth), y = random.Next(MapHeight);
+                // Для пляжа выбираем центр рядом с водой. Для остальных участков подходит любая трава.
                 bool coast = Tile(x - 1, y) == Sea || Tile(x + 1, y) == Sea ||
                              Tile(x, y - 1) == Sea || Tile(x, y + 1) == Sea;
                 if (map[x, y] == Grass && (!beach || coast))
@@ -193,6 +203,7 @@ partial class MapEditor : Form
     }
 }
 
+// BufferedPanel — панель, на которой отображается карта. Сначала кадр собирается в памяти.
 // Двойная буферизация уменьшает мерцание при рисовании.
 class BufferedPanel : Panel
 {
