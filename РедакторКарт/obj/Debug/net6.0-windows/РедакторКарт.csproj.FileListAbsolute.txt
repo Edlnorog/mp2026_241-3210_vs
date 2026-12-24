@@ -35,3 +35,4 @@ D:\vs\univers\c\mp2026_241-3210_vs\РедакторКарт\obj\Debug\net6.0-win
 D:\vs\univers\c\mp2026_241-3210_vs\РедакторКарт\obj\Debug\net6.0-windows\РедакторКарт.pdb
 D:\vs\univers\c\mp2026_241-3210_vs\РедакторКарт\obj\Debug\net6.0-windows\РедакторКарт.genruntimeconfig.cache
 D:\vs\univers\c\mp2026_241-3210_vs\РедакторКарт\obj\Debug\net6.0-windows\ref\РедакторКарт.dll
+D:\vs\univers\c\mp2026_241-3210_vs\РедакторКарт\bin\Debug\net6.0-windows\Assets\trees.png

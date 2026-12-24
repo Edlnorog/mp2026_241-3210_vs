@@ -1,0 +1,16 @@
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\bin\Release\net6.0-windows\words.txt
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\bin\Release\net6.0-windows\КарточкиАнглийского.exe
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\bin\Release\net6.0-windows\КарточкиАнглийского.deps.json
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\bin\Release\net6.0-windows\КарточкиАнглийского.runtimeconfig.json
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\bin\Release\net6.0-windows\КарточкиАнглийского.dll
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\bin\Release\net6.0-windows\КарточкиАнглийского.pdb
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\obj\Release\net6.0-windows\КарточкиАнглийского.csproj.AssemblyReference.cache
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\obj\Release\net6.0-windows\КарточкиАнглийского.GeneratedMSBuildEditorConfig.editorconfig
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\obj\Release\net6.0-windows\КарточкиАнглийского.AssemblyInfoInputs.cache
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\obj\Release\net6.0-windows\КарточкиАнглийского.AssemblyInfo.cs
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\obj\Release\net6.0-windows\КарточкиАнглийского.csproj.CoreCompileInputs.cache
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\obj\Release\net6.0-windows\КарточкиАнглийского.dll
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\obj\Release\net6.0-windows\refint\КарточкиАнглийского.dll
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\obj\Release\net6.0-windows\КарточкиАнглийского.pdb
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\obj\Release\net6.0-windows\КарточкиАнглийского.genruntimeconfig.cache
+D:\vs\univers\c\mp2026_241-3210_vs\КарточкиАнглийского\obj\Release\net6.0-windows\ref\КарточкиАнглийского.dll

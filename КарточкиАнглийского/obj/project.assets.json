@@ -8,7 +8,7 @@
     "net6.0-windows7.0": []
   },
   "packageFolders": {
-    "D:\\vs\\univers\\c\\.nuget\\packages": {}
+    "D:\\vs\\univers\\c\\.dotnet-cli\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
@@ -16,7 +16,7 @@
       "projectUniqueName": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\КарточкиАнглийского\\КарточкиАнглийского.csproj",
       "projectName": "КарточкиАнглийского",
       "projectPath": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\КарточкиАнглийского\\КарточкиАнглийского.csproj",
-      "packagesPath": "D:\\vs\\univers\\c\\.nuget\\packages",
+      "packagesPath": "D:\\vs\\univers\\c\\.dotnet-cli\\.nuget\\packages\\",
       "outputPath": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\КарточкиАнглийского\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [

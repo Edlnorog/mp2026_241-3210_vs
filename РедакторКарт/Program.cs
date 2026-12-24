@@ -1,28 +1,42 @@
 using System.Drawing;
 using System.Windows.Forms;
 
-// Точка входа. Настраиваем Windows Forms и открываем редактор.
-ApplicationConfiguration.Initialize();
-Application.Run(new MapEditor());
+// Точка входа в редактор.
+static class Program
+{
+    // Системным окнам выбора и сохранения файлов нужен поток в режиме STA.
+    [STAThread]
+    static void Main()
+    {
+        ApplicationConfiguration.Initialize();
+        Application.Run(new MapEditor());
+    }
+}
 
 // MapEditor — главное окно редактора. Слово partial позволяет разделить один класс между файлами.
-// Здесь находятся окно и генерация карты, в Terrain.cs — отрисовка, в MapFiles.cs — работа с файлами.
+// Здесь создаём окно, обрабатываем щелчки и меняем размеры карты.
 partial class MapEditor : Form
 {
-    // Размеры карты в клетках и размер одной клетки в пикселях.
-    const int MapWidth = 64;
-    const int MapHeight = 40;
+    // Ограничиваем стороны карты, чтобы изображение помещалось в памяти.
+    const int MaxSide = 128;
     const int TileSize = 32;
     // Эти же номера задают порядок кнопок в палитре и обозначают тайлы в файле карты.
     const int Sea = 0, Sand = 1, Grass = 2, Soil = 3, Forest = 4, Stone = 5, DenseForest = 6, Snow = 7, Swamp = 8, Lava = 9;
 
-    // В каждой клетке храним номер покрытия из палитры.
-    readonly int[,] map = new int[MapWidth, MapHeight];
+    // Первый индекс — столбец, второй — строка. Верхняя левая клетка — map[0, 0].
+    int[,] map = new int[64, 40];
+    // Храним случайное число каждой клетки отдельно, чтобы рисунок не менялся при перерисовке.
+    int[,] details = new int[MaxSide, MaxSide];
+    int MapWidth => map.GetLength(0);
+    int MapHeight => map.GetLength(1);
+
     readonly CheckBox grid = new() { Text = "Сетка", AutoSize = true, Margin = new Padding(15, 8, 0, 0) };
     readonly string[] names = { "Вода", "Песок", "Трава", "Земля", "Лес", "Камень", "Густой лес", "Снег", "Болото", "Лава" };
     readonly Random random = new Random();
     int selected = Grass;
-    readonly BufferedPanel canvas = new();
+    readonly BufferedPanel canvas = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(35, 38, 40) };
+    readonly NumericUpDown widthBox = new() { Minimum = 1, Maximum = MaxSide, Width = 64 };
+    readonly NumericUpDown heightBox = new() { Minimum = 1, Maximum = MaxSide, Width = 64 };
 
     // Создаём окно, загружаем текстуры и размещаем элементы управления.
     public MapEditor()
@@ -31,35 +45,72 @@ partial class MapEditor : Form
         MinimumSize = new Size(800, 550);
         LoadPatterns();
 
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        BuildWindow();
+        PrepareCanvas();
+        GenerateMap();
+    }
+
+    // Две верхние строки подстраиваются под кнопки. Остальное место занимает карта.
+    void BuildWindow()
+    {
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1 };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         Controls.Add(layout);
 
-        // Верхняя панель управляет генерацией, файлами карты и сеткой.
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(6, 5, 0, 0) };
-        var generate = new Button { Text = "Сгенерировать карту", AutoSize = true };
-        var save = new Button { Text = "Сохранить…", AutoSize = true };
-        var open = new Button { Text = "Загрузить…", AutoSize = true };
-        // Обработчики связывают кнопки с методами, которые выполнятся при нажатии.
-        generate.Click += (_, _) => { if (CanReplaceMap()) GenerateMap(); };
-        save.Click += (_, _) => SaveMap();
-        open.Click += (_, _) => LoadMap();
-        FormClosing += (_, e) => { if (!CanReplaceMap()) e.Cancel = true; };
-        toolbar.Controls.AddRange(new Control[] { generate, save, open });
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, Padding = new Padding(6, 4, 0, 0) };
+        AddButton(toolbar, "Сохранить…", () => SaveMap());
+        AddButton(toolbar, "Загрузить…", () => LoadMap());
+        AddButton(toolbar, "Импорт CSV…", () => LoadMap(import: true));
+        AddButton(toolbar, "Экспорт…", () => SaveMap(export: true));
+        AddButton(toolbar, "Сгенерировать карту", () => { if (CanReplaceMap()) GenerateMap(); });
         grid.CheckedChanged += (_, _) => canvas.Invalidate();
         toolbar.Controls.Add(grid);
         layout.Controls.Add(toolbar, 0, 0);
 
+        // Применяем обе величины одновременно, когда пользователь закончил ввод.
+        var sizes = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, Padding = new Padding(6, 0, 0, 4) };
+        sizes.Controls.Add(new Label { Text = "Ширина", AutoSize = true, Anchor = AnchorStyles.Left });
+        sizes.Controls.Add(widthBox);
+        sizes.Controls.Add(new Label { Text = "Высота", AutoSize = true, Anchor = AnchorStyles.Left });
+        sizes.Controls.Add(heightBox);
+        AddButton(sizes, "Изменить размер", () => ResizeMap((int)widthBox.Value, (int)heightBox.Value));
+        AddZoom(sizes);
+        layout.Controls.Add(sizes, 0, 1);
+
         // Слева располагаем палитру, справа — карту с прокруткой.
         var split = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1 };
-        layout.Controls.Add(split, 0, 1);
+        layout.Controls.Add(split, 0, 2);
         split.SplitterDistance = 180;
         split.Panel1.BackColor = Color.FromArgb(238, 236, 224);
-        var palette = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, Padding = new Padding(8), AutoScroll = true, WrapContents = false };
-        split.Panel1.Controls.Add(palette);
+        split.Panel1.Controls.Add(CreatePalette());
+        split.Panel2.Controls.Add(canvas);
+        canvas.Cursor = Cursors.Cross;
+        canvas.Paint += (_, e) => DrawMap(e.Graphics);
+        canvas.MouseDown += (_, e) => { if (e.Button == MouseButtons.Left) PaintTile(e.X, e.Y, click: true); };
+        canvas.MouseMove += (_, e) => { if (e.Button == MouseButtons.Left) PaintTile(e.X, e.Y); };
+        FormClosing += (_, e) => e.Cancel = !CanReplaceMap();
+    }
 
-        // Каждая кнопка выбирает свой тип тайла для кисти.
+    // Action — действие, которое нужно выполнить при нажатии на кнопку.
+    static void AddButton(FlowLayoutPanel panel, string text, Action action)
+    {
+        var button = new Button { Text = text, AutoSize = true };
+        button.Click += (_, _) => action();
+        panel.Controls.Add(button);
+    }
+
+    // В палитре каждой текстуре соответствует одна кнопка с миниатюрой.
+    FlowLayoutPanel CreatePalette()
+    {
+        var palette = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown,
+            Padding = new Padding(8), AutoScroll = true, WrapContents = false
+        };
+
         for (int i = 0; i < names.Length; i++)
         {
             // Для каждой кнопки запоминаем свой номер, поскольку щелчок произойдёт уже после цикла.
@@ -75,120 +126,64 @@ partial class MapEditor : Form
             palette.Controls.Add(button);
         }
 
-        var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(35, 38, 40) };
-        split.Panel2.Controls.Add(scroll);
-        canvas.Size = new Size(W, H);
-        canvas.Cursor = Cursors.Cross;
-        scroll.Controls.Add(canvas);
-        scroll.AutoScrollMinSize = canvas.Size;
-
-        canvas.Paint += (_, e) =>
-        {
-            // Карта уже нарисована в памяти. Сетка накладывается сверху по желанию.
-            e.Graphics.DrawImageUnscaled(picture, 0, 0);
-            if (!grid.Checked) return;
-            for (int x = 0; x < W; x += TileSize)
-                e.Graphics.DrawLine(PensGrid, x, 0, x, H);
-            for (int y = 0; y < H; y += TileSize)
-                e.Graphics.DrawLine(PensGrid, 0, y, W, y);
-        };
-        // Рисуем щелчком или движением мыши с зажатой левой кнопкой.
-        canvas.MouseDown += (_, e) => { if (e.Button == MouseButtons.Left) PaintTile(e.X, e.Y); };
-        canvas.MouseMove += (_, e) => { if (e.Button == MouseButtons.Left) PaintTile(e.X, e.Y); };
-
-        GenerateMap();
+        return palette;
     }
 
-    static readonly Pen PensGrid = new Pen(Color.FromArgb(55, 20, 35, 38));
+    // При изменении размера сохраняем верхний левый угол, новые клетки заполняем травой.
+    void ResizeMap(int width, int height)
+    {
+        if (width == MapWidth && height == MapHeight) return;
+        if (width < MapWidth || height < MapHeight)
+        {
+            var answer = MessageBox.Show(this, "Клетки за пределами нового размера будут удалены. Продолжить?",
+                "Уменьшение карты", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+            if (answer != DialogResult.Yes)
+            {
+                widthBox.Value = MapWidth;
+                heightBox.Value = MapHeight;
+                return;
+            }
+        }
+
+        var resized = new int[width, height];
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                resized[x, y] = x < MapWidth && y < MapHeight ? map[x, y] : Grass;
+
+        map = resized;
+        PrepareCanvas();
+        ShowMap(fileName, changed: true);
+    }
+
+    // После генерации, загрузки или изменения размера нужно обновить всю карту.
+    void ShowMap(string? path, bool changed)
+    {
+        SetMapTitle(path, changed);
+        Render(new Rectangle(Point.Empty, picture.Size));
+    }
 
     // Переводим координаты мыши в номер клетки и меняем её покрытие.
-    void PaintTile(int px, int py)
+    void PaintTile(int px, int py, bool click = false)
     {
-        if (px < 0 || py < 0 || px >= W || py >= H) return;
-        // Например, при ширине тайла 32 пикселя точки от 32 до 63 попадают во второй столбец.
-        int x = px / TileSize, y = py / TileSize;
-        if (map[x, y] == selected) return;
+        // Прокрутка сдвигает карту, а масштаб меняет размер клетки на экране.
+        px -= canvas.AutoScrollPosition.X;
+        py -= canvas.AutoScrollPosition.Y;
+        if (px < 0 || py < 0 || px >= ScreenMap.Width || py >= ScreenMap.Height) return;
+        int x = px / ScreenTile, y = py / ScreenTile;
+        bool same = map[x, y] == selected;
+        // Повторный щелчок меняет рисунок. При движении мыши оставляем его на месте.
+        bool decorated = HasDetails(selected);
+        if (same && (!click || !decorated)) return;
+        if (decorated)
+        {
+            int oldVariant = Variant(details[x, y]);
+            do details[x, y] = NewDetail(selected);
+            while (same && Variant(details[x, y]) == oldVariant);
+        }
         map[x, y] = selected;
         if (!edited) SetMapTitle(fileName, true);
         // Кромка меняется и у восьми соседей, включая углы.
         Render(new Rectangle((x - 1) * TileSize, (y - 1) * TileSize, 3 * TileSize, 3 * TileSize));
-    }
-
-    // Создаём случайные высоты, по которым определим сушу и воду.
-    void GenerateMap()
-    {
-        var height = new double[MapWidth, MapHeight];
-        for (int y = 0; y < MapHeight; y++)
-            for (int x = 0; x < MapWidth; x++)
-                height[x, y] = random.NextDouble();
-
-        // Сглаживание случайного шума собирает клетки в большие участки суши.
-        for (int pass = 0; pass < 9; pass++)
-        {
-            // Пишем результат в отдельную таблицу, чтобы все клетки брали высоты из одного прохода.
-            var smooth = new double[MapWidth, MapHeight];
-            for (int y = 0; y < MapHeight; y++)
-                for (int x = 0; x < MapWidth; x++)
-                {
-                    double sum = 0;
-                    int count = 0;
-                    for (int oy = -1; oy <= 1; oy++)
-                        for (int ox = -1; ox <= 1; ox++)
-                        {
-                            int nx = x + ox, ny = y + oy;
-                            if (nx >= 0 && nx < MapWidth && ny >= 0 && ny < MapHeight)
-                            { sum += height[nx, ny]; count++; }
-                        }
-                    smooth[x, y] = sum / count;
-                }
-            height = smooth;
-        }
-
-        // Чем выше порог 0.49, тем меньше клеток окажется на суше.
-        for (int y = 0; y < MapHeight; y++)
-            for (int x = 0; x < MapWidth; x++)
-                map[x, y] = height[x, y] > 0.49 ? Grass : Sea;
-
-        // Узкий берег рисуется автоматически. Широкие пляжи добавляем только местами.
-        AddPatches(Sand, 4, true);
-        AddPatches(Forest, 12);
-        AddPatches(Soil, 3);
-        AddPatches(Stone, 3);
-        AddPatches(DenseForest, 3);
-        AddPatches(Snow, 3);
-        AddPatches(Swamp, 3);
-        AddPatches(Lava, 2);
-        SetMapTitle(null, false);
-        Render(new Rectangle(0, 0, W, H));
-    }
-
-    // Размещает несколько овальных пятен выбранной текстуры только на траве.
-    void AddPatches(int tile, int patchCount, bool beach = false)
-    {
-        for (int i = 0; i < patchCount; i++)
-        {
-            int centerX = -1, centerY = -1;
-            for (int attempt = 0; attempt < 200; attempt++)
-            {
-                int x = random.Next(MapWidth), y = random.Next(MapHeight);
-                // Для пляжа выбираем центр рядом с водой. Для остальных участков подходит любая трава.
-                bool coast = Tile(x - 1, y) == Sea || Tile(x + 1, y) == Sea ||
-                             Tile(x, y - 1) == Sea || Tile(x, y + 1) == Sea;
-                if (map[x, y] == Grass && (!beach || coast))
-                {
-                    centerX = x;
-                    centerY = y;
-                    break;
-                }
-            }
-            if (centerX < 0) continue;
-
-            int radiusX = random.Next(2, 5), radiusY = random.Next(2, 5);
-            for (int y = Math.Max(0, centerY - radiusY); y <= Math.Min(MapHeight - 1, centerY + radiusY); y++)
-                for (int x = Math.Max(0, centerX - radiusX); x <= Math.Min(MapWidth - 1, centerX + radiusX); x++)
-                    if (map[x, y] == Grass && Math.Pow((x - centerX) / (double)radiusX, 2) + Math.Pow((y - centerY) / (double)radiusY, 2) <= 1)
-                        map[x, y] = tile;
-        }
     }
 
     // Освобождаем изображения при закрытии редактора.
@@ -197,7 +192,9 @@ partial class MapEditor : Form
         if (disposing)
         {
             atlas.Dispose();
-            picture.Dispose();
+            trees.Dispose();
+            picture?.Dispose();
+            gridPen.Dispose();
         }
         base.Dispose(disposing);
     }
@@ -207,5 +204,22 @@ partial class MapEditor : Form
 // Двойная буферизация уменьшает мерцание при рисовании.
 class BufferedPanel : Panel
 {
-    public BufferedPanel() { DoubleBuffered = true; ResizeRedraw = true; }
+    // Обычное колёсико прокручивает карту. С зажатым Ctrl оно меняет масштаб.
+    public event MouseEventHandler? ZoomWheel;
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        if ((ModifierKeys & Keys.Control) == 0)
+        {
+            base.OnMouseWheel(e);
+            return;
+        }
+        if (e is HandledMouseEventArgs wheel) wheel.Handled = true;
+        ZoomWheel?.Invoke(this, e);
+    }
+
+    public BufferedPanel()
+    {
+        DoubleBuffered = true;
+        ResizeRedraw = true;
+    }
 }

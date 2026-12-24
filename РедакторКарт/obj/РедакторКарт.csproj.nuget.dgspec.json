@@ -10,7 +10,7 @@
         "projectUniqueName": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\РедакторКарт\\РедакторКарт.csproj",
         "projectName": "РедакторКарт",
         "projectPath": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\РедакторКарт\\РедакторКарт.csproj",
-        "packagesPath": "D:\\vs\\univers\\c\\.nuget\\packages",
+        "packagesPath": "D:\\vs\\univers\\c\\.dotnet-cli\\.nuget\\packages\\",
         "outputPath": "D:\\vs\\univers\\c\\mp2026_241-3210_vs\\РедакторКарт\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
